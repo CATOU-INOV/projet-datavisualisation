@@ -1,0 +1,29 @@
+version: '3.9'
+
+services:
+  streamlit_app:
+    build: .
+    container_name: streamlit_container
+    ports:
+      - "${APP_PORT}:8501"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      - postgres_db  # S'assurer que la DB démarre avant l'app
+    restart: always
+
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: postgres_container
+    env_file:
+      - .env  # Utilise les mêmes variables du fichier .env
+    ports:
+      - "${DB_PORT}:5432" # Optionnel, pour se connecter localement avec un outil
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+    
+volumes:
+  postgres_data:
